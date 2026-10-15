@@ -1,0 +1,16 @@
+{
+  "name": "GamePlayLog",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string"
+    },
+    "game_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_email",
+    "game_id"
+  ]
+}

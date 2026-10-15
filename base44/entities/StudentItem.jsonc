@@ -1,0 +1,36 @@
+{
+  "name": "StudentItem",
+  "type": "object",
+  "properties": {
+    "student_email": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "recording",
+        "assessment",
+        "certificate"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "score": {
+      "type": "number",
+      "description": "Assessment score in %"
+    },
+    "url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "student_email",
+    "type",
+    "title"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "name": "Enrollment",
+  "type": "object",
+  "properties": {
+    "student_name": {
+      "type": "string"
+    },
+    "parent_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email the student will sign up with"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "grade": {
+      "type": "string",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7+"
+      ]
+    },
+    "country": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "Starter",
+        "Accelerator"
+      ],
+      "default": "Starter"
+    },
+    "test_taken": {
+      "type": "boolean",
+      "default": false
+    },
+    "message": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "level": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "Foundation",
+        "Basic Speed Math",
+        "Advanced Speed Math",
+        "Higher Speed Math"
+      ]
+    },
+    "cohort": {
+      "type": "string"
+    },
+    "schedule": {
+      "type": "string"
+    },
+    "class_link": {
+      "type": "string"
+    },
+    "admin_notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "student_name",
+    "parent_name",
+    "email",
+    "phone",
+    "grade"
+  ]
+}
