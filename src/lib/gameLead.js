@@ -1,5 +1,5 @@
 // Everything the sign-in / free-plays gate needs to talk to the Bhanzu Games API.
-// Plays are counted on the SERVER (by the person's mobile / email), so clearing the
+// Plays are counted on the SERVER (by the person's email), so clearing the
 // browser or signing in again never gives fresh free plays.
 
 // Address of the server that stores the sign-ins and counts the free plays (the Bhanzu quiz server on Render).
@@ -56,17 +56,10 @@ export const registerLead = (body) => call("/api/games/register", { method: "POS
 export const fetchPlays = (leadId, ms = 60000) => call(`/api/games/status/${leadId}`, {}, ms);
 export const logPlay = (leadId, gameId) => call("/api/games/play", { method: "POST", body: JSON.stringify({ leadId, gameId }) }, 20000);
 
-// "+91 98765 43210" -> "9876543210"
-export const cleanMobile = (v) => {
-  let d = String(v || "").replace(/\D/g, "");
-  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
-  return d;
-};
-
-export const validate = ({ name, email, mobile }) => {
+// Only the name and the email are asked.
+export const validate = ({ name, email }) => {
   const e = {};
   if (name.trim().length < 2) e.name = "Please enter your name";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) e.email = "Please enter a valid email";
-  if (!/^\d{10}$/.test(cleanMobile(mobile))) e.mobile = "Please enter a 10-digit mobile number";
   return e;
 };

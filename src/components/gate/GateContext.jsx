@@ -69,7 +69,7 @@ export function GateProvider({ children }) {
 
   const signIn = async (form) => {
     const r = await registerLead(form);
-    const next = { leadId: r.leadId, name: r.name, email: r.email, mobile: r.mobile };
+    const next = { leadId: r.leadId, name: r.name, email: r.email };
     saveLead(next);
     plays.current = r.plays || {};
     syncLocalPlays(plays.current);

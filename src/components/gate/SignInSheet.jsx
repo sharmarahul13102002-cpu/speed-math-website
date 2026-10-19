@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Btn from "@/components/site/Btn";
-import { validate, cleanMobile } from "@/lib/gameLead";
+import { validate } from "@/lib/gameLead";
 
 const input = "w-full rounded-[14px] border-2 bg-white px-3.5 py-3 text-base font-medium text-foreground outline-none focus:border-primary";
 
@@ -14,9 +14,9 @@ function Field({ label, error, children }) {
   );
 }
 
-// Slides down from the top (slowly). Name, email and mobile are all required.
+// Slides down from the top (slowly). Name and email are both required.
 export default function SignInSheet({ open, gameTitle, onSubmit, onBack }) {
-  const [v, setV] = useState({ name: "", email: "", mobile: "" });
+  const [v, setV] = useState({ name: "", email: "" });
   const [err, setErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [serverErr, setServerErr] = useState("");
@@ -38,7 +38,7 @@ export default function SignInSheet({ open, gameTitle, onSubmit, onBack }) {
     setBusy(true);
     setServerErr("");
     try {
-      await onSubmit({ name: v.name.trim(), email: v.email.trim().toLowerCase(), mobile: cleanMobile(v.mobile) });
+      await onSubmit({ name: v.name.trim(), email: v.email.trim().toLowerCase() });
     } catch (x) {
       setServerErr(
         x.name === "AbortError"
@@ -73,9 +73,6 @@ export default function SignInSheet({ open, gameTitle, onSubmit, onBack }) {
           </Field>
           <Field label="Email" error={err.email}>
             <input className={`${input} ${err.email ? "border-destructive" : "border-border"}`} type="email" value={v.email} onChange={set("email")} placeholder="you@example.com" autoComplete="email" />
-          </Field>
-          <Field label="Mobile number" error={err.mobile}>
-            <input className={`${input} ${err.mobile ? "border-destructive" : "border-border"}`} type="tel" inputMode="numeric" maxLength={16} value={v.mobile} onChange={set("mobile")} placeholder="10-digit mobile number" autoComplete="tel" />
           </Field>
 
           {serverErr && <p className="text-sm text-destructive text-center mb-2">{serverErr}</p>}
