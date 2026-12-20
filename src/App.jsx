@@ -19,8 +19,11 @@ import Admin from '@/pages/Admin';
 import Curriculum from '@/pages/Curriculum';
 import CheckLevel from '@/pages/CheckLevel';
 import Games from '@/pages/Games';
+import MyActivity from '@/pages/MyActivity';
+import TeacherPanel from '@/pages/TeacherPanel';
 import SiteLayout from '@/components/site/SiteLayout';
 import GamePlay from '@/pages/GamePlay';
+import Pilot from '@/pages/Pilot';
 import LoginRedirect from '@/components/LoginRedirect';
 import { GateProvider, GameGate } from '@/components/gate/GateContext';
 // Add page imports here
@@ -57,8 +60,11 @@ const AuthenticatedApp = () => {
         <Route path="/check-level" element={<CheckLevel />} />
         <Route path="/games" element={<Games />} />
         <Route path="/games/:id" element={<GameGate><GamePlay /></GameGate>} />
+        <Route path="/student-dashboard" element={<MyActivity />} />
+        <Route path="/teacher" element={<TeacherPanel />} />
         <Route path="/enroll" element={<Enroll />} />
       </Route>
+      <Route path="/register-interest" element={<Pilot />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />

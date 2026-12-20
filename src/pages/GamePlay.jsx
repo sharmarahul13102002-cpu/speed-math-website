@@ -17,6 +17,9 @@ import EmbeddedGame from "@/components/games/EmbeddedGame";
 import FullscreenGame from "@/components/games/FullscreenGame";
 import GameSettings from "@/components/games/GameSettings";
 import { defaults } from "@/lib/gameSettings";
+import ScorePopup from "@/components/games/ScorePopup";
+import { submitScore } from "@/lib/gameLead";
+import { parseRun } from "@/lib/leaderboard";
 
 const COMPONENTS = { "flash-anzan": FlashAnzan, "memory-cascade": MemoryCascade, hangman: Hangman, hectoc: Hectoc, kenken: KenKen, sudoku: Sudoku, queens: Queens };
 const EMBEDS = { nullify: "https://media.base44.com/files/public/6ac8787dc0810250c38b4d64/37fa248ba_nullify.html" };
@@ -24,10 +27,14 @@ const EMBEDS = { nullify: "https://media.base44.com/files/public/6ac8787dc081025
 export default function GamePlay() {
   const { id } = useParams();
   const game = GAMES.find((g) => g.id === id);
-  const { enrolled, left, recordPlay } = useGameAccess(id);
+  const access = useGameAccess(id);
   const gate = useGate();
+  // a child who signed in as "Enrolled" (enrollment number + parent email) plays without a limit
+  const enrolled = gate.lead?.enrolled ? true : access.enrolled;
+  const { left, recordPlay } = access;
   const [round, setRound] = useState(0);
   const [result, setResult] = useState(null);
+  const [score, setScore] = useState(null);
   const [config, setConfig] = useState(() => defaults(id));
   useEffect(() => { if (round === 0 && enrolled === false) gate.checkExhausted(id); }, [round, enrolled]);
   if (!game) return <PageHero title="Game not found" text="Pick a game from the games page." />;
@@ -36,14 +43,25 @@ export default function GamePlay() {
   const locked = enrolled === false && left <= 0;
   const badge = enrolled ? "Unlimited plays" : `${left} of ${FREE_PLAYS} free plays left`;
 
-  const start = () => { if (!gate.beforePlay(id, enrolled)) return; if (!enrolled) recordPlay(); setResult(null); setRound((r) => r + 1); };
-  const exit = () => { setRound(0); setResult(null); };
+  const start = () => { if (!gate.beforePlay(id, enrolled)) return; if (!enrolled) recordPlay(); setResult(null); setScore(null); setRound((r) => r + 1); };
+  const exit = () => { setRound(0); setResult(null); setScore(null); };
+
+  // A game finished: show its sentence, and send the raw result to the weekly leaderboard.
+  const finish = (text) => {
+    setResult(text);
+    const run = parseRun(id, text, config);
+    if (!gate.lead || !run) return;
+    submitScore(gate.lead.leadId, id, run)
+      .then((r) => { if (r?.saved) setScore(r); })
+      .catch(() => {}); // the leaderboard must never get in the way of the game
+  };
 
   if (round > 0) {
     return (
+      <>
       <FullscreenGame game={game} badge={badge} onExit={exit} flush={!!embed}>
         {embed ? <EmbeddedGame src={embed} title={game.title} />
-          : !result ? <Game key={round} config={config} onDone={setResult} />
+          : !result ? <Game key={round} config={config} onDone={finish} />
           : (
             <>
               <h2 className="text-2xl font-bold mb-1">Game over</h2>
@@ -55,6 +73,8 @@ export default function GamePlay() {
             </>
           )}
       </FullscreenGame>
+      {score && <ScorePopup score={score} lead={gate.lead} onClose={() => setScore(null)} />}
+      </>
     );
   }
 

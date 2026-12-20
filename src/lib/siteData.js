@@ -4,14 +4,15 @@ export const LOGO_NAVY_URL = "https://media.base44.com/images/public/6ac8787dc08
 const B = "https://media.base44.com/files/public/6ac8787dc0810250c38b4d64/";
 export const BROCHURES = { "1": B + "3de97982f_BrochureGrade1-2.pdf", "2": B + "3de97982f_BrochureGrade1-2.pdf", "3": B + "c0e63803f_BrochureGrade3-4.pdf", "4": B + "c0e63803f_BrochureGrade3-4.pdf", "5": B + "c81e00015_BrochureGrade5-6.pdf", "6": B + "c81e00015_BrochureGrade5-6.pdf" };
 
+// Curriculum and "Check your level" now live on the Home page (hero buttons), so the navbar stays short.
 export const NAV = [
   ["/", "Home"],
-  ["/curriculum", "Curriculum"],
-  ["/check-level", "Check your level"],
   ["/games", "Speed Math Games"],
   ["/enroll", "Enroll & Pricing"],
-  ["/dashboard", "Student Dashboard"],
 ];
+
+// Shown in the navbar and footer ONLY for enrolled students (see src/lib/useNavLinks.js)
+export const DASHBOARD_LINK = ["/student-dashboard", "Student Dashboard"];
 
 export const GRADES = ["1", "2", "3", "4", "5", "6", "7+"];
 
@@ -39,6 +40,6 @@ export const CURRICULUM = {
 };
 
 export const PLANS = [
-  { name: "Starter", price: "₹2,200", tag: "Build confidence and master the fundamentals.", features: ["Enrollment test, then placement in the right cohort", "Level-based curriculum, progressing at your pace", "Small group sessions (max 6)", "Monthly mini-competition with certificates and medals", "Quarterly Speed Math Championship (cash prizes)", "Weekly progress report", "Access to class recordings"] },
-  { name: "Accelerator", price: "₹3,000", tag: "International competition ready in 4–6 months.", featured: true, features: ["Enrollment test, then placement in the right cohort", "Advanced level-based curriculum (competition track)", "Small group sessions (max 6)", "Monthly mini-competition with certificates and medals", "Quarterly Speed Math Championship (cash prizes)", "Weekly progress report and parent call", "Monthly 1-on-1 instructor session", "International math olympiad prep and mock rounds"] },
+  { name: "Starter", tag: "Build confidence and master the fundamentals.", features: ["Enrollment test, then placement in the right cohort", "Level-based curriculum, progressing at your pace", "Small group sessions (max 6)", "Monthly mini-competition with certificates and medals", "Quarterly Speed Math Championship (cash prizes)", "Weekly progress report", "Access to class recordings"] },
+  { name: "Accelerator", tag: "International competition ready in 4–6 months.", featured: true, features: ["Enrollment test, then placement in the right cohort", "Advanced level-based curriculum (competition track)", "Small group sessions (max 6)", "Monthly mini-competition with certificates and medals", "Quarterly Speed Math Championship (cash prizes)", "Weekly progress report and parent call", "Monthly 1-on-1 instructor session", "International math olympiad prep and mock rounds"] },
 ];

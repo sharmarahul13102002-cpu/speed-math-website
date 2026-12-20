@@ -1,7 +1,7 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GAMES, FREE_PLAYS } from "@/lib/games";
-import { fetchPlays, loadLead, logPlay, registerLead, saveLead, syncLocalPlays, wakeServer } from "@/lib/gameLead";
+import { fetchPlays, loadLead, logPlay, registerEnrolled, registerEnrolledForm, registerLead, saveLead, studentToken, syncLocalPlays, wakeServer } from "@/lib/gameLead";
 import SignInSheet from "./SignInSheet";
 import UpgradeSheet from "./UpgradeSheet";
 
@@ -15,7 +15,7 @@ const gameIdFromPath = (p) => (p.match(/^\/games\/([^/]+)/) || [])[1];
 
 export function GateProvider({ children }) {
   const [lead, setLead] = useState(loadLead);
-  const [ready, setReady] = useState(() => !loadLead()); // wait a moment for the server count only if already signed in
+  const [ready, setReady] = useState(() => !loadLead() && !studentToken()); // wait a moment for the server count only if already signed in
   const [version, setVersion] = useState(0);
   const [signinOpen, setSigninOpen] = useState(false);
   const [upgrade, setUpgrade] = useState({ open: false, game: null });
@@ -26,20 +26,56 @@ export function GateProvider({ children }) {
 
   useEffect(() => { leadRef.current = lead; }, [lead]);
 
-  // On site open: wake the server, and refresh the play counts of a returning person.
+  // Is this person an enrolled student signed in to the dashboard? If yes: no form, unlimited, tied to the enrollment number.
+  const linkStudent = useCallback(async () => {
+    const token = studentToken();
+    if (!token) return false;
+    try {
+      const r = await registerEnrolled(token);
+      const next = { leadId: r.leadId, name: r.name, email: r.email, enrollmentNo: r.enrollmentNo, enrolled: true };
+      plays.current = r.plays || {};
+      syncLocalPlays(plays.current);
+      leadRef.current = next; // not saved as a visitor sign-in
+      setLead(next);
+      setSigninOpen(false);
+      setVersion((n) => n + 1);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // On site open: wake the server, recognise a signed-in student, or refresh the counts of a returning visitor.
   useEffect(() => {
     wakeServer();
-    const saved = loadLead();
-    if (!saved) return;
     let finished = false;
     const finish = () => { if (!finished) { finished = true; setReady(true); } };
     const timer = setTimeout(finish, 2500); // never keep the site blank for long
-    fetchPlays(saved.leadId)
-      .then((r) => { plays.current = r.plays || {}; syncLocalPlays(plays.current); })
-      .catch((e) => { if (e.status === 404) { saveLead(null); setLead(null); } })
-      .finally(() => { clearTimeout(timer); finish(); });
-    return () => clearTimeout(timer);
-  }, []);
+    const visitor = () => {
+      const saved = loadLead();
+      if (!saved) return Promise.resolve();
+      return fetchPlays(saved.leadId)
+        .then((r) => { plays.current = r.plays || {}; syncLocalPlays(plays.current); })
+        .catch((e) => { if (e.status === 404) { saveLead(null); setLead(null); } });
+    };
+    linkStudent().then((ok) => (ok ? null : visitor())).finally(() => { clearTimeout(timer); finish(); });
+
+    // student signs in / out while the site is open
+    const onStudent = () => {
+      linkStudent().then((ok) => {
+        if (ok) return;
+        if (leadRef.current?.enrolled) { // signed out of the dashboard -> back to the visitor sign-in (if any)
+          const saved = loadLead();
+          leadRef.current = saved;
+          setLead(saved);
+          plays.current = {};
+          visitor().finally(() => setVersion((n) => n + 1));
+        }
+      });
+    };
+    window.addEventListener("bhanzu-student", onStudent);
+    return () => { clearTimeout(timer); window.removeEventListener("bhanzu-student", onStudent); };
+  }, [linkStudent]);
 
   // The sign-in sheet belongs to game pages only.
   useEffect(() => { if (!gameIdFromPath(pathname)) setSigninOpen(false); }, [pathname]);
@@ -68,8 +104,16 @@ export function GateProvider({ children }) {
   }, []);
 
   const signIn = async (form) => {
-    const r = await registerLead(form);
-    const next = { leadId: r.leadId, name: r.name, email: r.email };
+    let next;
+    let r;
+    if (form.enrolled) {
+      // enrolled child: enrollment number + parent's e-mail are checked on the server
+      r = await registerEnrolledForm({ name: form.name, email: form.email, enrollmentNo: form.enrollmentNo });
+      next = { leadId: r.leadId, name: r.name, email: r.email, enrollmentNo: r.enrollmentNo, enrolled: true };
+    } else {
+      r = await registerLead({ name: form.name, email: form.email });
+      next = { leadId: r.leadId, name: r.name, email: r.email };
+    }
     saveLead(next);
     plays.current = r.plays || {};
     syncLocalPlays(plays.current);

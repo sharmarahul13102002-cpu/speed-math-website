@@ -8,6 +8,7 @@ export default function KenKen({ onDone, config }) {
   const [grid, setGrid] = useState(() => Array.from({ length: n }, () => Array(n).fill(0)));
   const [sel, setSel] = useState(null);
   const [errors, setErrors] = useState(0);
+  const [hints, setHints] = useState(0);
   const [wrong, setWrong] = useState([]);
   const [time, setTime] = useState(0);
   useEffect(() => { const t = setInterval(() => setTime((s) => s + 1), 1000); return () => clearInterval(t); }, []);
@@ -16,7 +17,7 @@ export default function KenKen({ onDone, config }) {
   const check = () => {
     const bad = [];
     grid.forEach((row, r) => row.forEach((v, c) => { if (v && v !== sol[r][c]) bad.push(`${r}-${c}`); }));
-    if (!bad.length && grid.flat().every(Boolean)) return onDone(`🧩 Solved the ${n}×${n} puzzle in ${time}s with ${errors} errors!`);
+    if (!bad.length && grid.flat().every(Boolean)) return onDone(`🧩 Solved the ${n}×${n} puzzle in ${time}s with ${errors} errors${hints ? ` and ${hints} hints` : ""}!`);
     setErrors(errors + bad.length); setWrong(bad);
   };
   const hint = () => {
@@ -25,6 +26,7 @@ export default function KenKen({ onDone, config }) {
     if (!empty.length) return;
     const [r, c] = empty[Math.floor(Math.random() * empty.length)];
     const g = grid.map((x) => [...x]); g[r][c] = sol[r][c]; setGrid(g);
+    setHints((h) => h + 1);
   };
   const filled = Math.round((grid.flat().filter(Boolean).length / (n * n)) * 100);
   const edge = (r, c, dr, dc) => cageOf[r + dr]?.[c + dc] !== cageOf[r][c];
