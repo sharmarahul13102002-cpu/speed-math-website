@@ -1,62 +1,94 @@
-# Base44 Project
+# Speed Math Website
 
-Use this repository to run and edit the app locally, then publish changes back through Base44.
+The public website and student/teacher portal for Bhanzu's **Speed Math** program: curriculum, level check, speed-math games with leaderboards, enrollment, a student activity dashboard and a teacher panel.
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+> Started as a Base44 project and extended with custom pages and components. The Base44 SDK is used for authentication. Student and teacher data features call a separate Express API (see [tech-quiz](https://github.com/sharmarahul13102002-cpu/tech-quiz)).
 
-## Prerequisites
+## Live Demo
 
-1. Clone the repository using the project's Git URL.
-2. Navigate to the project directory.
-3. Install dependencies: `npm install`.
-4. Install the Base44 CLI: `npm install -g base44@latest`.
-5. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) — the local Base44 backend runs on it.
+| Site | Link |
+|------|------|
+| Main website (this repo) | https://bhanzu-speedmath.onrender.com/ |
+| Proctored test app | https://bhanzu-speedmath-quiz.onrender.com/ |
+| Admin dashboard | https://bhanzu-speedmath-admin-1.onrender.com/ |
 
-Run `base44 --help` (or see the [CLI reference](https://docs.base44.com/developers/references/cli/commands/introduction)) for the full command surface.
+The **Take the test** button on this website opens the proctored test app. Test results appear in the admin dashboard.
 
-## Run Locally
+> Hosted on Render's free tier, so the first load may take a few seconds.
 
-Three commands, from the project root:
+## Screenshots
+
+![Home](screenshots/home.png)
+![Games](screenshots/games.png)
+![Curriculum](screenshots/curriculum.png)
+![Check your level](screenshots/check%20your%20level.png)
+![Enroll and pricing](screenshots/enroll.png)
+![Enrollment form](screenshots/enroll1.png)
+
+## Features
+
+- **Learning journey and curriculum:** Foundation (Levels 1-5), Basic (6-15), Advanced (16-40) and Higher (41+), with a grade-wise curriculum for Grades 1 to 7+
+- **Check your level:** level check that leads into the proctored test
+- **Speed Math Games:** Flash Anzan, Memory Cascade, Number Hangman, Hectoc, KenKen, Nullify, Sudoku and Queens; every game has 5 free plays, enrolled students get unlimited plays
+- **Leaderboard and champions** for the games
+- **Enroll and pricing:** plan selection and an enrollment form
+- **Student activity dashboard:** progress report, streak, worksheets and certificate view
+- **Teacher panel:** passwordless OTP sign-in and a teacher dashboard
+
+## Tech Stack
+
+| Area | Technology |
+|------|-----------|
+| UI | React 18, Vite, React Router, Tailwind CSS |
+| Components | Radix UI primitives, Lucide icons, Framer Motion |
+| Data and forms | TanStack Query, React Hook Form, Zod |
+| Charts and PDF | Recharts, jsPDF, html2canvas |
+| Auth and platform | Base44 SDK |
+| Hosting | Render (static site) |
+
+## Project Structure
+
+```
+src/
+├── components/   # site, games, activity (student) and teacher components
+├── pages/        # Home, Games, GamePlay, Enroll, MyActivity, TeacherPanel, ...
+├── lib/          # API helpers (student, teacher, leaderboard, game leads)
+└── hooks/
+```
+
+## Getting Started
+
+**Requirements:** Node.js 18+, the [Base44 CLI](https://docs.base44.com/developers/references/cli/commands/introduction) and [Deno](https://docs.deno.com/runtime/getting_started/installation/).
 
 ```bash
+git clone https://github.com/sharmarahul13102002-cpu/speed-math-website.git
+cd speed-math-website
+npm install
+npm install -g base44@latest
+
 base44 login   # one-time per machine
 base44 link    # one-time per clone
 base44 dev     # local backend + frontend together
 ```
 
-Open the frontend URL that `base44 dev` prints (typically `http://localhost:5173`).
+Open the frontend URL that `base44 dev` prints (usually `http://localhost:5173`). To check a production build, run `npm run build`.
 
-Notes:
+### Environment variables
 
-- **Every fresh clone needs `base44 link`.** It writes `base44/.app.jsonc` (the app-id pointer), which is deliberately gitignored. Your app id is in the Builder URL (`app.base44.com/apps/<id>/...`); `base44 link --help` shows the non-interactive flags.
-- **`base44 dev` runs the frontend for you** (via `site.serveCommand` in this repo's `base44/config.jsonc`) — never run `npm run dev` yourself: alone it serves a UI with no backend behind it (`[base44] Proxy not enabled`, every `/api` call fails), and alongside `base44 dev` the second Vite silently takes the next port and you end up looking at the wrong one.
-- **The app must be published at least once for the UI to load under `base44 dev`.** The frontend boots by fetching app settings from the hosted app; before the first publish that fails and every page redirects to login. The local API works regardless.
-- Entities, functions, and auth run locally — entity data is **in-memory only**, wiped when `base44 dev` restarts. Everything else (Core integrations, OAuth login) is forwarded to your deployed app. Full breakdown: [Local development overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview).
+Create a `.env` file in the project root. **Never commit real values.**
 
-## Frontend Only, Hosted Backend
-
-To work on just the frontend against your app's live hosted backend:
-
-```bash
-base44 dev --remote
+```
+# Base URL of the backend API used by the games
+VITE_GAMES_API_URL=
 ```
 
-⚠️ In this mode writes go to your app's **production data** — plain `base44 dev` keeps everything local.
+The Base44 app id is set up by `base44 link`.
 
-## Publish Your Changes
+## Related Repository
 
-After pushing your changes to git, open the Base44 dashboard and publish the app:
+Backend API, proctored test app and admin dashboard: [tech-quiz](https://github.com/sharmarahul13102002-cpu/tech-quiz)
 
-```bash
-base44 dashboard open
-```
+## Author
 
-This repo syncs to Base44 through git, so publish from the dashboard rather than `base44 deploy` — a CLI deploy ships your local tree directly, bypassing the sync, and the deployed state silently diverges from the repo.
-
-## Docs & Support
-
-GitHub integration: [https://docs.base44.com/developers/app-code/local-development/github](https://docs.base44.com/developers/app-code/local-development/github)
-
-Local development: [https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+**Rahul Sharma**: MCA graduate, aspiring full-stack developer
+[LinkedIn](https://www.linkedin.com/in/rahul1310) · sharma.rahul13102002@gmail.com
